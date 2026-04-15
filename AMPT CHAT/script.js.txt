@@ -1,0 +1,93 @@
+const supabaseClient = supabase.createClient("TON_URL", "TON_KEY");
+
+// AUTH
+async function signup() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  await supabaseClient.from("users").insert([{ name, email, password }]);
+  alert("Compte créé");
+}
+
+async function login() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data } = await supabaseClient.from("users")
+    .select("*")
+    .eq("email", email)
+    .eq("password", password);
+
+  if (data.length > 0) {
+    localStorage.setItem("user", JSON.stringify(data[0]));
+    document.getElementById("auth").style.display = "none";
+    document.getElementById("chatBox").style.display = "block";
+  }
+}
+
+// CHAT
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = type === "user" ? "bubble userBubble" : "bubble botBubble";
+  div.innerText = text;
+  document.getElementById("chat").appendChild(div);
+}
+
+async function sendMessage() {
+  const text = document.getElementById("input").value;
+
+  addMessage(text, "user");
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ message: text })
+  });
+
+  const data = await res.json();
+
+  addMessage(data.reply, "bot");
+}
+
+// IMAGE GENERATION
+async function generateImage() {
+  const prompt = document.getElementById("input").value;
+
+  const res = await fetch("/api/chat", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ type:"image", prompt })
+  });
+
+  const data = await res.json();
+
+  const img = document.createElement("img");
+  img.src = data.image;
+  img.style.width = "200px";
+
+  document.getElementById("chat").appendChild(img);
+}
+
+// FILE
+function toBase64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.readAsDataURL(file);
+    r.onload=()=>res(r.result);
+  });
+}
+
+async function sendFile(){
+  const file = document.getElementById("fileInput").files[0];
+  const base64 = await toBase64(file);
+
+  const res = await fetch("/api/chat", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({ type:"file", file:base64, name:file.name })
+  });
+
+  const data = await res.json();
+  addMessage(data.reply, "bot");
+}

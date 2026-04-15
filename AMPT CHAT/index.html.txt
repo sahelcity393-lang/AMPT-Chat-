@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AMPT Chat IA</title>
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js"></script>
+</head>
+
+<body>
+
+<div class="app">
+
+  <div class="header">
+    <img src="logo.png" class="logo">
+    <h2>AMPT Chat IA</h2>
+  </div>
+
+  <div id="auth">
+    <input id="name" placeholder="Nom">
+    <input id="email" placeholder="Email">
+    <input id="password" type="password" placeholder="Mot de passe">
+    <button onclick="signup()">Créer</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <div id="chatBox" style="display:none;">
+    <div id="chat" class="chat"></div>
+
+    <div class="inputBox">
+      <input id="input" placeholder="Message...">
+      <input type="file" id="fileInput">
+      <button onclick="sendMessage()">➤</button>
+      <button onclick="generateImage()">🎨</button>
+      <button onclick="sendFile()">📎</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

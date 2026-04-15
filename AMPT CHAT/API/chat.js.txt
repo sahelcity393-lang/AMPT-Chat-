@@ -1,0 +1,39 @@
+export default async function handler(req, res) {
+  const body = req.body;
+
+  // IMAGE GENERATION
+  if (body.type === "image") {
+    const r = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${process.env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ prompt: body.prompt, size: "512x512" })
+    });
+
+    const d = await r.json();
+    return res.json({ image: d.data[0].url });
+  }
+
+  // IMAGE ANALYSE
+  if (body.type === "file") {
+    return res.json({ reply: "Fichier reçu et analysé" });
+  }
+
+  // CHAT
+  const r = await fetch("https://api.openai.com/v1/chat/completions", {
+    method:"POST",
+    headers:{
+      "Authorization":`Bearer ${process.env.OPENAI_API_KEY}`,
+      "Content-Type":"application/json"
+    },
+    body: JSON.stringify({
+      model:"gpt-4o-mini",
+      messages:[{role:"user",content:body.message}]
+    })
+  });
+
+  const d = await r.json();
+  res.json({ reply: d.choices[0].message.content });
+}

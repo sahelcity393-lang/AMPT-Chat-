@@ -1,0 +1,6 @@
+{
+  "name": "AMPT Chat IA",
+  "short_name": "AMPT",
+  "start_url": "/",
+  "display": "standalone"
+}
